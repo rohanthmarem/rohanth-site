@@ -8,6 +8,7 @@ export const links = {
   emailText: "hello@rohanth.com",
   substack: "https://rohanth.substack.com/",
   beli: "https://beliapp.co/app/rohanth",
+  letterboxd: "https://boxd.it/6mMx7",
   strava: "https://www.strava.com/activities/18363105986",
   strava2: "https://strava.app.link/eXDQvZXJb7b",
   tbc: "https://www.teenbuilders.club",
