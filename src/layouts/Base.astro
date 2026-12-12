@@ -130,42 +130,6 @@ const onVercel = Boolean(process.env.VERCEL);
         }, { once: true });
       });
     </script>
-    {/* light or dark before first paint: the toggle's choice if there is one, else the system's.
-        A choice that matches the system is forgotten, so the page goes back to following it. */}
-    <script is:inline define:vars={{ day: horizon ? "#ffffff" : "#f4f0e6" }}>
-      (() => {
-        const root = document.documentElement;
-        const system = matchMedia("(prefers-color-scheme: dark)");
-        const saved = () => { try { return localStorage.getItem("mode"); } catch { return null; } };
-        const set = (mode) => {
-          if (root.dataset.mode === mode) return;
-          root.dataset.mode = mode;
-          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mode === "dark" ? "#0c0c0e" : day);
-          document.dispatchEvent(new Event("modechange"));
-        };
-        // a crossfade, so the page and the horizon change together
-        const change = (mode) => {
-          if (root.dataset.mode === mode) return;
-          if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) set(mode);
-          else document.startViewTransition(() => set(mode));
-        };
-        set(saved() || (system.matches ? "dark" : "light"));
-        system.addEventListener("change", () => { if (!saved()) change(system.matches ? "dark" : "light"); });
-        // a page brought back by the back button, or switched in another tab, catches up with the choice
-        const follow = () => set(saved() || (system.matches ? "dark" : "light"));
-        addEventListener("pageshow", (event) => { if (event.persisted) follow(); });
-        addEventListener("storage", (event) => { if (event.key === "mode" || event.key === null) follow(); });
-        document.addEventListener("click", (event) => {
-          if (!event.target.closest?.("[data-mode-toggle]")) return;
-          const next = root.dataset.mode === "dark" ? "light" : "dark";
-          try {
-            if (next === (system.matches ? "dark" : "light")) localStorage.removeItem("mode");
-            else localStorage.setItem("mode", next);
-          } catch {}
-          change(next);
-        });
-      })();
-    </script>
     <slot name="head" />
   </head>
   <body id={bodyId}>

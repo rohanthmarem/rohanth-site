@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "mcp": "node mcp/stdio.ts",
     "mcp:http": "node mcp/http.ts",
-    "mcp:deploy": "mcp/deploy-exe.sh"
+    "mcp:deploy": "mcp/deploy-exe.sh",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "@astrojs/check": "latest",

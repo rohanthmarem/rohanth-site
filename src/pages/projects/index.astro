@@ -6,74 +6,76 @@ import Base from "../../layouts/Base.astro";
 const projects = (await getCollection("projects")).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id),
 );
-const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 ---
 
 <Base title="projects" current="projects" description="things i've built, crashed, raced and occasionally won with.">
   <header class="page-head hero">
     <h1 data-enter style="--stagger:1">projects</h1>
-    <p data-enter style="--stagger:3">things i've <b>built</b>, <b>crashed</b>, <b>raced</b> and occasionally <b>won</b> with. hackathon hardware, drones that predict soil carbon, a discord bot from covid, and a robotics program that raised $30k.</p>
+    <p data-enter style="--stagger:3">things i've <b>built</b>, <b>crashed</b>, <b>raced</b> and occasionally <b>won</b> with.</p>
   </header>
 
-  <div class="grid span" data-enter style="--stagger:5">
-      {projects.map((project, index) => {
-        const { title, description, image, imagePosition, link } = project.data;
-        const hasWriteup = Boolean(project.body?.trim()) && !link;
-        const href = hasWriteup ? `/projects/${project.id}` : link ?? `/projects/${project.id}`;
-        return (
-          <a
-            class="card"
-            href={href}
-            target={link ? "_blank" : undefined}
-            rel={link ? "noopener noreferrer" : undefined}
-          >
-            <div class="ph img-outline">
-              {image && (
-                <Image
-                  src={image}
-                  alt={title}
-                  class="photo"
-                  width={800}
-                  height={600}
-                  widths={[400, 600, 800, 1200]}
-                  sizes="(max-width: 720px) calc(100vw - 40px), (max-width: 1199px) calc((100vw - 120px) / 2), 420px"
-                  loading={index < 3 ? "eager" : "lazy"}
-                  fetchpriority={index === 0 ? "high" : undefined}
-                  style={`object-position: ${imagePosition ?? "center"}`}
-                />
-              )}
-              <time class="tag" datetime={String(project.data.date.getUTCFullYear())}>{project.data.date.getUTCFullYear()}</time>
+  <ul class="projects" aria-label="Projects" data-enter style="--stagger:5">
+    {projects.map((project, index) => {
+      const { title, description, image, imagePosition, link, date } = project.data;
+      const href = link ?? `/projects/${project.id}`;
+      const year = String(date.getUTCFullYear());
+      return (
+        <li>
+          <a class="card" href={href} target={link ? "_blank" : undefined} rel={link ? "noopener noreferrer" : undefined}>
+            <div>
+              <h2><span class="u u-in-out">{title}</span><time class="year num" datetime={year}>{year}</time></h2>
+              <p>{description}</p>
             </div>
-            <div class="card-copy">
-            <h2><span>{title}</span><span class:list={["destination", { writeup: hasWriteup }]}>{hasWriteup ? "write-up →" : `${host(href)} ↗`}</span></h2>
-            <p>{description}</p>
-            </div>
+            {image && (
+              <Image
+                src={image}
+                alt=""
+                class="photo"
+                width={384}
+                height={256}
+                widths={[96, 132, 192, 264, 384]}
+                sizes="(max-width: 540px) 24vw, 132px"
+                loading={index < 4 ? "eager" : "lazy"}
+                style={`object-position: ${imagePosition ?? "center"}`}
+              />
+            )}
           </a>
-        );
-      })}
-  </div>
+        </li>
+      );
+    })}
+  </ul>
 </Base>
 
 <style>
-  .hero h1 { font: var(--title); }
+  .hero { padding-bottom: 32px; }
   .hero b { color: var(--ink); font-weight: 400; }
+  .hero p { font: 300 16px/1.6 var(--serif); max-width: none; margin-top: 12px; }
 
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; margin-top: 40px; }
-  .card { display: block; min-width: 0; }
-  .card[hidden] { display: none; }
-  .ph { position: relative; aspect-ratio: 4/3; overflow: hidden; background: var(--paper-2); isolation: isolate; }
-  .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .tag { position: absolute; z-index: 3; left: 12px; top: 12px; font: 500 10px/1 var(--sans); letter-spacing: .06em; text-transform: lowercase; color: var(--ink); background: color-mix(in oklab, var(--paper) 85%, transparent); padding: 6px 7px; transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out-strong); }
-  .card:is(:hover, :focus-visible) .tag { opacity: 0; transform: translateY(-4px); }
+  .projects { max-width: 640px; list-style: none; margin: 0; padding: 0; }
+  li { border-top: 1px solid var(--rule); }
+  .card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    padding: 20px 0;
+  }
+  .card h2 {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font: 300 19px/1.35 var(--serif);
+  }
+  .year { font: 12px/1 var(--mono); color: var(--ink-3); transition: color var(--dur-fast) var(--ease-out); }
+  .card:is(:hover, :focus-visible) .year { color: var(--accent); }
+  .card p { margin: 4px 0 0; font: 300 15px/1.5 var(--serif); color: var(--ink-2); }
+  .photo { flex: none; width: 132px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 
-  .card h2 { font: 300 22px/1.3 var(--serif); margin-top: 16px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
-  .destination { font: 13px/1 var(--mono); color: var(--ink-3); flex: none; transition: color var(--dur-fast) var(--ease-out), transform 320ms var(--ease-out-strong); }
-  .card:is(:hover, :focus-visible) .destination { color: var(--accent); transform: translate(2px, -2px); }
-  .card:is(:hover, :focus-visible) .destination.writeup { transform: translateX(3px); }
-  .card p { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
-
-  @media (max-width: 1199px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 720px) {
-    .grid { grid-template-columns: 1fr; gap: 36px; margin-top: 28px; }
+  @media (max-width: 540px) {
+    .card { align-items: flex-start; gap: 16px; padding: 16px 0; }
+    .card h2 { font-size: 17px; gap: 2px 8px; }
+    .card p { font-size: 14px; }
+    .photo { width: 24vw; margin-top: 4px; }
   }
 </style>

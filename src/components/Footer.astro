@@ -14,9 +14,9 @@ try {
 
 const external = (href: string) => /^https?:/.test(href);
 const cols = [
-  { title: "contact", items: [["GitHub", links.github], ["X [Twitter]", links.x], ["Substack", links.substack], [links.emailText, links.email]] },
-  { title: "site", items: [["Projects", "/projects"], ["Writing", "/writing"]] },
-  { title: "offline", items: [["Beli", links.beli], ["Strava", links.strava]] },
+  { title: "contact", items: [["github", links.github], ["x [twitter]", links.x], ["substack", links.substack], [links.emailText, links.email]] },
+  { title: "site", items: [["projects", "/projects"], ["writing", "/writing"]] },
+  { title: "offline", items: [["beli", links.beli], ["strava", links.strava]] },
 ];
 const mark = "rohanth marem".split("");
 ---
@@ -27,13 +27,13 @@ const mark = "rohanth marem".split("");
       <div class="meta">
         <p><a href={commitUrl} target="_blank" rel="noopener" class="num"><span class="u u-in-out">last updated {updated}</span></a></p>
       </div>
-      {cols.map((col, ci) => (
+      {cols.map((col) => (
         <div>
           <h2>{col.title}</h2>
           <ul>
             {col.items.map(([label, href]) => (
               <li>
-                <a href={href} {...(external(href) ? { target: "_blank", rel: "noopener" } : {})} data-scramble-in data-scramble-delay={ci * 120}>{label}</a>
+                <a href={href} {...(external(href) ? { target: "_blank", rel: "noopener" } : {})}><span class="u u-in-out">{label}</span></a>
               </li>
             ))}
           </ul>

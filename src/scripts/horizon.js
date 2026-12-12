@@ -10,24 +10,13 @@
   const canvas = document.querySelector("[data-horizon]");
   const context = canvas && canvas.getContext("2d", { alpha: false });
   if (!canvas || !context) return;
-  // Two palettes: the white field by day, and at night a near-black one (the --paper of dark mode), the sky
-  // above the band deepening to navy and the burn kept. `field` is the colour everything fades into; in
-  // the dark the dither's lowest level is the field itself, so the empty page stays one flat colour.
-  const palettes = {
-    light: { field: [255, 255, 255], floor: [0, 0, 0], stops: [
-      [-0.45, 255, 255, 255], [-0.25, 248, 251, 253], [-0.15, 205, 228, 242],
-      [-0.075, 120, 180, 220], [-0.025, 96, 150, 185],
-      [0, 214, 196, 150], [0.018, 240, 128, 44], [0.032, 244, 58, 18],
-      [0.038, 250, 176, 140], [0.068, 255, 255, 255], [0.6, 255, 255, 255],
-    ] },
-    dark: { field: [12, 12, 14], floor: [12, 12, 14], stops: [
-      [-0.45, 12, 12, 14], [-0.25, 14, 18, 30], [-0.15, 22, 42, 76],
-      [-0.075, 46, 90, 150], [-0.025, 70, 118, 172],
-      [0, 214, 172, 120], [0.018, 240, 118, 40], [0.032, 236, 58, 18],
-      [0.038, 120, 42, 28], [0.068, 12, 12, 14], [0.6, 12, 12, 14],
-    ] },
-  };
-  const palette = () => palettes[document.documentElement.dataset.mode === "dark" ? "dark" : "light"];
+  const fieldPalette = { field: [255, 255, 255], floor: [0, 0, 0], stops: [
+    [-0.45, 255, 255, 255], [-0.25, 248, 251, 253], [-0.15, 205, 228, 242],
+    [-0.075, 120, 180, 220], [-0.025, 96, 150, 185],
+    [0, 214, 196, 150], [0.018, 240, 128, 44], [0.032, 244, 58, 18],
+    [0.038, 250, 176, 140], [0.068, 255, 255, 255], [0.6, 255, 255, 255],
+  ] };
+  const palette = () => fieldPalette;
   const bayer = [0,48,12,60,3,51,15,63,32,16,44,28,35,19,47,31,8,56,4,52,11,59,7,55,40,24,36,20,43,27,39,23,2,50,14,62,1,49,13,61,34,18,46,30,33,17,45,29,10,58,6,54,9,57,5,53,42,26,38,22,41,25,37,21];
   const quietField = document.body.classList.contains("layout-lab");
   const corner = canvas.dataset.horizon === "corner";
@@ -259,8 +248,6 @@
     if (!drawn) draw();
     else redraw();
   }).observe(canvas);
-  // light/dark switched (the toggle, or the system's setting): redrawn at once, inside the page's crossfade
-  document.addEventListener("modechange", draw);
 
   // The same field as draw(), as a WebGL2 shader, for while the band moves. After glimm.dev's band
   // transitions, done in the site's own palette and dither. Returns false if it can't run.

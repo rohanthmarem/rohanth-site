@@ -71,33 +71,6 @@
   /* let the horizon reach the window's edge; this page only scrolls on small screens */
   scrollbar-gutter: auto;
 }
-/* dark mode: the system's setting, or the toggle (data-mode is set in Base's head, before first paint).
-   The horizon redraws in a night palette with the same --paper (horizon.js). */
-:root[data-mode="dark"] {
-  color-scheme: dark;
-  --paper: #0c0c0e;
-  --paper-2: #1a1a1d;
-  --surface: #131316;
-  --ink: #ecebe6;
-  --ink-2: rgb(236 235 230 / 0.66);
-  --ink-3: rgb(236 235 230 / 0.48);
-  --rule: rgb(255 255 255 / 0.09);
-  --rule-strong: rgb(255 255 255 / 0.18);
-  --accent: #8c84ff;
-  --accent-ink: #0c0c0e;
-  --hl: oklch(0.42 0.08 90);
-  --shadow-border: 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.4), 0 2px 4px 0 rgb(0 0 0 / 0.3);
-  --shadow-border-hover: 0 0 0 1px rgb(255 255 255 / 0.13), 0 1px 2px -1px rgb(0 0 0 / 0.4), 0 2px 4px 0 rgb(0 0 0 / 0.3);
-  --img-outline: rgb(255 255 255 / 0.1);
-}
-/* the notebook keeps its daylight ink: its pages are paper either way */
-:root[data-mode="dark"] .nbo .book {
-  --ink: #11141c; --ink-2: rgb(17 20 28 / 0.64); --ink-3: rgb(17 20 28 / 0.5);
-  --accent: #2200ff; --accent-ink: #ffffff; --hl: oklch(0.9 0.11 95);
-}
-/* the light/dark switch: it names the mode it switches to */
-[data-mode-toggle] .to-light, [data-mode="dark"] [data-mode-toggle] .to-dark { display: none; }
-[data-mode="dark"] [data-mode-toggle] .to-light { display: revert; }
 /* the open white page doesn't need the old frame's column rules */
 [data-theme="horizon"] .lines { display: none; }
 
@@ -205,22 +178,23 @@ input, textarea, [contenteditable] { cursor: text; }
 }
 [data-enter] { animation: enter var(--dur-enter) var(--ease-out) both; animation-delay: calc(100ms * var(--stagger, 0)); }
 
-/* ── underline animations (fancycomponents ports) ─────────── */
 .u { position: relative; display: inline-block; }
 .u::after, .u::before {
   content: ""; position: absolute; left: 0; right: 0; bottom: -0.06em; height: max(1px, 0.08em);
   background: currentColor; pointer-events: none;
 }
 .u::before { display: none; }
-.u-center::after { transform: scaleX(0); transform-origin: center; transition: transform 320ms var(--ease-out-strong); }
-:is(a, button):is(:hover, :focus-visible) .u-center::after, .u-center:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.u-rest::before { display: block; opacity: 0.25; }
 .u-in-out::after { transform: scaleX(0); transform-origin: right; transition: transform 380ms var(--ease-in-out); }
 :is(a, button):is(:hover, :focus-visible) .u-in-out::after, .u-in-out:is(:hover, :focus-visible)::after { transform: scaleX(1); transform-origin: left; }
-.u-out-in::before { display: block; transform-origin: right; transition: transform 300ms var(--ease-in-out); }
-.u-out-in::after { transform: scaleX(0); transform-origin: left; transition: transform 300ms var(--ease-in-out); }
-:is(a, button):is(:hover, :focus-visible) .u-out-in::before, .u-out-in:is(:hover, :focus-visible)::before { transform: scaleX(0); }
-:is(a, button):is(:hover, :focus-visible) .u-out-in::after, .u-out-in:is(:hover, :focus-visible)::after { transform: scaleX(1); transition-delay: 220ms; }
-.u-accent::after, .u-accent::before { background: var(--accent); }
+.prose a:not([class]) {
+  color: var(--ink); text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(color-mix(in oklab, currentColor 25%, transparent), color-mix(in oklab, currentColor 25%, transparent));
+  background-repeat: no-repeat; background-size: 0% max(1px, 0.08em), 100% max(1px, 0.08em); background-position: 100% 100%, 0 100%;
+  padding-bottom: 0.06em;
+  transition: background-size 380ms var(--ease-in-out);
+}
+.prose a:not([class]):is(:hover, :focus-visible) { background-size: 100% max(1px, 0.08em), 100% max(1px, 0.08em); background-position: 0 100%, 0 100%; }
 
 /* ── text highlighter: ==text== in markdown, <Highlight> in MDX ── */
 mark.hl {
@@ -246,28 +220,9 @@ mark.hl.is-on { background-size: 100% 100%; }
 /* no JS: show highlights immediately */
 html:not(.js) mark.hl { background-size: 100% 100%; }
 
-/* ── crop marks (Cognition hover detail) ──────────────────── */
-.cropmarks { position: relative; }
-.cropmarks > .cm {
-  position: absolute; width: 6px; height: 14px; background: var(--accent);
-  opacity: 0; transform: scale(0.6);
-  transition: opacity 200ms var(--ease-out), transform 260ms var(--ease-out-strong);
-  pointer-events: none; z-index: 2;
-}
-.cropmarks > .cm.tl { top: 0; left: 0; transform-origin: top left; }
-.cropmarks > .cm.tr { top: 0; right: 0; transform-origin: top right; }
-.cropmarks > .cm.bl { bottom: 0; left: 0; transform-origin: bottom left; }
-.cropmarks > .cm.br { bottom: 0; right: 0; transform-origin: bottom right; }
-:is(a, button, .card):is(:hover, :focus-visible) .cropmarks > .cm,
-.cropmarks:is(:hover, :focus-within) > .cm { opacity: 1; transform: scale(1); }
-
-/* ── dithered post figures (see scripts/dither.ts) ─────────── */
 .dith-frame { position: relative; display: block; overflow: hidden; cursor: crosshair; }
 .dith-frame > img { display: block; width: 100%; height: auto; }
 .dith { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
-
-/* ── scramble-in pending glyphs ───────────────────────────── */
-.scr-pending { color: var(--ink-3); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
@@ -292,5 +247,5 @@ html body .content .grid { gap: 24px; }
   .content { padding-top: 24px; }
 }
 @media print {
-  :root, :root[data-mode="dark"] { color-scheme: light; --paper: white; --ink: black; --ink-2: #333; --ink-3: #555; }
+  :root { color-scheme: light; --paper: white; --ink: black; --ink-2: #333; --ink-3: #555; }
 }

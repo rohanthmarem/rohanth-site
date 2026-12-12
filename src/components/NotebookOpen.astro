@@ -75,6 +75,7 @@ const sections = [
   { key: "clippings", page: 7, colour: "#c9b6ea" },
   { key: "sidequests", page: 11, colour: "#9dbcf0" },
 ];
+const tab = (key: string) => sections.find((s) => s.key === key)!.colour;
 const quest = Object.fromEntries(quests.map((q) => [q.slug, q]));
 const [runStartPhoto, bikePhoto, signupPhoto] = await Promise.all([pic(runStart, 0.37), pic(bikeTrail, 0.24), pic(ironmanSignup, 0.54)]);
 const [katsuPhoto, indianPhoto, udonPhoto] = await Promise.all([pic(foodKatsu, 0.34), pic(foodIndian, 0.44), pic(foodUdon, 0.44)]);
@@ -121,11 +122,11 @@ const ext = { target: "_blank", rel: "noopener" };
             <li><a href="#chat" data-nbo-goto="chat"><span>want to chat?</span><i></i><span>15</span></a></li>
           </ol>
           <div class="aside">
-            <span class="wide-only">click a page, or use the arrow keys, to turn it.</span>
+            <span class="wide-only">click a page or press ← → to turn it. ↑ ↓ jump between sections, 1–{sections.length} open a tab.</span>
             <span class="narrow-only">tap or swipe to turn the page.</span>
           </div>
         </Page>
-        <Page n={3} section="people" class="dense">
+        <Page n={3} section="people" tab={tab("people")} class="dense">
           <h2 class="title">inspiration</h2>
           <p class="lede">people, readings and youtube rabbit-holes that rewired how i think.</p>
           <h3 class="sub">people</h3>
@@ -136,13 +137,13 @@ const ext = { target: "_blank", rel: "noopener" };
       </div>
 
       <div class="leaf">
-        <Page n={4} section="readings" class="dense">
+        <Page n={4} section="readings" tab={tab("readings")} class="dense">
           <h3 class="sub">readings</h3>
           {readings.slice(0, 2).map((item) => (
             <div class="inspo"><h4><mark>{item.name}</mark> <span class="by">{item.kind} · {item.by}</span></h4><p>{item.why}</p></div>
           ))}
         </Page>
-        <Page n={5} class="dense">
+        <Page n={5} tab={tab("readings")} class="dense">
           {readings.slice(2).map((item) => (
             <div class="inspo"><h4><mark>{item.name}</mark> <span class="by">{item.kind} · {item.by}</span></h4><p>{item.why}</p></div>
           ))}
@@ -150,7 +151,7 @@ const ext = { target: "_blank", rel: "noopener" };
       </div>
 
       <div class="leaf">
-        <Page n={6} section="watching">
+        <Page n={6} section="watching" tab={tab("watching")}>
           <h3 class="sub">watching</h3>
           {media.map((item) => (
             <div class="inspo"><h4><mark>{item.name}</mark> <span class="by">{item.kind}</span></h4><p>{item.why}</p></div>
@@ -393,7 +394,7 @@ const ext = { target: "_blank", rel: "noopener" };
   .nbo .paper .date { display: block; font-size: 3.2cqw; line-height: 4cqw; opacity: 0.6; letter-spacing: 0.04em; }
   .nbo .paper h3 .date { display: inline; margin-left: 1.5cqw; }
   .nbo .lede { margin-bottom: 1cqw !important; }
-  .nbo mark { color: inherit; background: linear-gradient(rgb(255 222 70 / 0.72), rgb(255 222 70 / 0.72)) 0 75% / 100% 60% no-repeat; padding: 0 0.15em; margin: 0 -0.15em; }
+  .nbo mark { color: inherit; background: linear-gradient(var(--tab), var(--tab)) 0 75% / 100% 60% no-repeat; padding: 0 0.15em; margin: 0 -0.15em; }
   .nbo .arr { display: inline-block; width: 1.1em; height: 0.75em; margin-left: 0.25em; vertical-align: -0.05em; background: currentColor; -webkit-mask: var(--arrow) no-repeat center / contain; mask: var(--arrow) no-repeat center / contain; --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 18' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9.6c7-.9 14.2-.8 22.6-.4M18.4 3.4c2.4 2.1 4.4 3.9 6.4 5.9-2.3 1.7-4.4 3.5-6.6 5.6'/%3E%3C/svg%3E"); }
   .nbo .arr.up { rotate: -35deg; }
 
@@ -628,11 +629,11 @@ const ext = { target: "_blank", rel: "noopener" };
       book.style.transform = to === "R" ? "translateX(-25%)" : "translateX(25%)";
     }
 
-    function turnTo(target: number, { animate = true, quick = false, after = 0, side }: { animate?: boolean; quick?: boolean; after?: number; side?: "L" | "R" } = {}) {
+    function turnTo(target: number, { animate = true, quick = false, rush = false, after = 0, side }: { animate?: boolean; quick?: boolean; rush?: boolean; after?: number; side?: "L" | "R" } = {}) {
       target = Math.max(0, Math.min(N, target));
       const moving = leaves.map((_, k) => k).filter((k) => (k < target) !== isLeft[k]);
       if (target < turned) moving.reverse();
-      const duration = quick ? 620 : moving.length > 1 ? 720 : 860;
+      const duration = rush ? 380 : quick ? 520 : moving.length > 1 ? 600 : 640;
       const stagger = moving.length > 1 ? Math.min(quick ? 40 : 75, (quick ? 220 : 420) / (moving.length - 1)) : 0;
       if (!animate) {
         running.forEach((a) => a.cancel());
@@ -698,8 +699,8 @@ const ext = { target: "_blank", rel: "noopener" };
       const page = starts.find(([k]) => k === key)?.[1] ?? 2;
       return turnTo(leafFor(page), { animate: animate && !reduce.matches, after, side: page % 2 ? "L" : "R" });
     }
-    const step = (by: 1 | -1) => {
-      if (!narrow.matches) { turnTo(turned + by, { animate: !reduce.matches }); return; }
+    const step = (by: 1 | -1, rush = running.size > 0) => {
+      if (!narrow.matches) { turnTo(turned + by, { animate: !reduce.matches, rush }); return; }
       // phones read one side at a time: from a left page, forward just moves across to the right one;
       // from a right page it turns the leaf, and the view follows it over (and the reverse going back)
       if (by > 0 ? current >= 2 * N - 1 : current <= 0) return;
@@ -708,8 +709,18 @@ const ext = { target: "_blank", rel: "noopener" };
         current += by;
         cull();
         sync();
-      } else turnTo(turned + by, { animate: !reduce.matches });
+      } else turnTo(turned + by, { animate: !reduce.matches, rush });
     };
+
+    const sectionPages = [...new Set(starts.map(([, page]) => page))].sort((a, b) => a - b);
+    const visiblePages = () => (narrow.matches ? [current, current] : [Math.max(0, 2 * turned - 1), Math.min(2 * N - 1, 2 * turned)]);
+    const toPage = (page: number, rush: boolean) => turnTo(page <= 0 ? 0 : page >= 2 * N - 1 ? N : leafFor(page), { animate: !reduce.matches, rush, side: page % 2 ? "L" : "R" });
+    const jumpSection = (by: 1 | -1, rush: boolean) => {
+      const [first, last] = visiblePages();
+      const page = by > 0 ? sectionPages.find((p) => p > last) ?? 2 * N - 1 : [...sectionPages].reverse().find((p) => p < first) ?? 0;
+      toPage(page, rush);
+    };
+    const tabKeys = [...dialog.querySelectorAll<HTMLElement>(".tab")].map((tab) => tab.dataset.nboGoto!);
 
     /** The FLIP from the cover on the home page (or the spine at the edge of the inner pages) to the
      * closed book in the dialog (or back again).
@@ -854,8 +865,19 @@ const ext = { target: "_blank", rel: "noopener" };
     nextButton.addEventListener("click", () => step(1));
     dialog.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && picked) { e.preventDefault(); e.stopPropagation(); const s = picked; pick(null); s.focus(); return; }
-      if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+      if (busy || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === " " && (e.target as Element).closest("a, button")) return;
+      const rush = e.repeat || running.size > 0;
+      const forward = e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && !e.shiftKey);
+      const back = e.key === "ArrowLeft" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
+      const handled = () => { e.preventDefault(); return true; };
+      if (forward && handled()) step(1, rush);
+      else if (back && handled()) step(-1, rush);
+      else if (e.key === "ArrowDown" && handled()) jumpSection(1, rush);
+      else if (e.key === "ArrowUp" && handled()) jumpSection(-1, rush);
+      else if (e.key === "Home" && handled()) toPage(2, rush);
+      else if (e.key === "End" && handled()) toPage(2 * N - 1, rush);
+      else if (/^[1-9]$/.test(e.key) && tabKeys[Number(e.key) - 1] && handled()) goto(tabKeys[Number(e.key) - 1]);
     });
     // a click anywhere but a sticker or its caption puts the sticker back (on the bare cover it also turns back);
     // otherwise a click on the empty space around the notebook closes it
