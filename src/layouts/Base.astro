@@ -20,6 +20,7 @@ interface Props {
   bare?: boolean;
   /** white paper and browser chrome, for pages on the horizon background (every page but a bare one) */
   horizon?: boolean;
+  notebook?: boolean;
 }
 
 const {
@@ -31,6 +32,7 @@ const {
   bodyId,
   bare = false,
   horizon: _horizon,
+  notebook = false,
 } = Astro.props;
 // the inner pages share the homepage's white paper, with the horizon tucked into the corner
 const horizon = _horizon ?? !bare;
@@ -140,13 +142,13 @@ const onVercel = Boolean(process.env.VERCEL);
         <WaveBackground corner />
         <div class="frame">
           <div class="lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <Sidebar current={current}><slot name="sidebar" /></Sidebar>
+          <Sidebar current={current} notebook={notebook}><slot name="sidebar" /></Sidebar>
           <main id="main" class="content">
             <slot />
           </main>
         </div>
-        <NotebookSpine />
-        <NotebookOpen />
+        {notebook && <NotebookSpine />}
+        {notebook && <NotebookOpen />}
       </>
     )}
     {onVercel && <Analytics />}

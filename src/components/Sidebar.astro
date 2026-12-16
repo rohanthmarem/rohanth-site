@@ -5,8 +5,9 @@
 
 interface Props {
   current?: string;
+  notebook?: boolean;
 }
-const { current } = Astro.props;
+const { current, notebook = false } = Astro.props;
 const items = [
   ["home", "/"],
   ["projects", "/projects"],
@@ -31,7 +32,7 @@ const items = [
           <li><a href={href} aria-current={current === key ? "page" : undefined}>{key}</a></li>
         ))}
         {/* phones have no spine at the edge: the notebook opens from here instead */}
-        <li><a href="/#notebook" data-nbo-open="notebook">notebook</a></li>
+        {notebook && <li><a href="/#notebook" data-nbo-open="notebook">notebook</a></li>}
       </ul>
     </details>
 

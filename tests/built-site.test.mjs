@@ -115,3 +115,11 @@ test("the list heading adds no padding above the list on projects and writing", 
   assert.match(source, /\.head \{ padding-bottom: 0; \}/);
   for (const page of ["projects", "writing"]) assert.match(archiveOf(page), /class="page-head head"/, page);
 });
+
+test("the notebook appears only on the home, projects and writing landing pages", () => {
+  const landings = ["index.html", "projects/index.html", "writing/index.html"].map((page) => join(dist, page));
+  for (const { file, html } of pages()) {
+    const hasNotebook = /<a\b[^>]*\s(?:data-nbo-open=|data-spine)|<[a-z]+\b[^>]*class="nbo\b/.test(html);
+    assert.equal(hasNotebook, landings.includes(file), file);
+  }
+});
