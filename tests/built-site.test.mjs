@@ -123,3 +123,12 @@ test("the notebook appears only on the home, projects and writing landing pages"
     assert.equal(hasNotebook, landings.includes(file), file);
   }
 });
+
+test("every project title is lowercase", () => {
+  const titles = (html, pattern) => [...html.matchAll(pattern)].map(([, inner]) => inner.replace(/<[^>]*>/g, "").trim());
+  const listed = titles(archiveOf("projects"), /<h2[^>]*>([\s\S]*?)<\/h2>/g);
+  assert.ok(listed.length > 0);
+  const pageTitles = htmlFiles(join(dist, "projects")).flatMap((file) => titles(mainOf(readFileSync(file, "utf8")), /<h1[^>]*>([\s\S]*?)<\/h1>/g).slice(0, 1));
+  assert.ok(pageTitles.length > 0);
+  for (const title of [...listed, ...pageTitles]) assert.equal(title, title.toLowerCase());
+});
