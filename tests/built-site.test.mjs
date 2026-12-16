@@ -35,7 +35,7 @@ test("no scramble effects remain", () => {
   for (const { file, html } of pages()) assert.doesNotMatch(html, /data-scramble|scr-pending/, file);
 });
 
-test("sidebar and card title links all use the drawn underline", () => {
+test("sidebar and card title links all carry the hover colour class", () => {
   for (const { file, html } of pages()) {
     const nav = html.match(/<nav class="side-nav[\s\S]*?<\/nav>/)?.[0];
     for (const link of nav?.match(/<a[^>]*>[\s\S]*?<\/a>/g) ?? []) assert.match(link, /class="u [^"]*u-in-out/, `${file}: ${link.slice(0, 120)}`);
@@ -131,4 +131,17 @@ test("every project title is lowercase", () => {
   const pageTitles = htmlFiles(join(dist, "projects")).flatMap((file) => titles(mainOf(readFileSync(file, "utf8")), /<h1[^>]*>([\s\S]*?)<\/h1>/g).slice(0, 1));
   assert.ok(pageTitles.length > 0);
   for (const title of [...listed, ...pageTitles]) assert.equal(title, title.toLowerCase());
+});
+
+test("links change colour on hover instead of drawing an underline", () => {
+  const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /\.u(?:-in-out)?::after|scaleX/);
+  assert.match(css, /:is\(:hover, :focus-visible\) \.u-in-out[^{]*\{ color: var\(--accent\); \}/);
+});
+
+test("resting link underlines are a whole pixel thick so they all render alike", () => {
+  const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  assert.match(css, /\.u-rest, \.prose a:not\(\[class\]\) \{ text-decoration: underline 1px /);
+  assert.doesNotMatch(css, /\.u-rest::before/);
+  assert.doesNotMatch(css, /0\.08em/);
 });
