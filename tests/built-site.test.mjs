@@ -145,3 +145,60 @@ test("resting link underlines are a whole pixel thick so they all render alike",
   assert.doesNotMatch(css, /\.u-rest::before/);
   assert.doesNotMatch(css, /0\.08em/);
 });
+
+test("the site serif is Redaction, served from a font file that exists", () => {
+  const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  assert.match(css, /--serif: "Redaction", Georgia, serif;/);
+  const faces = [...css.matchAll(/font-family: "Redaction"; src: url\("\/fonts\/([^"]+)"\)/g)].map((match) => match[1]);
+  assert.equal(faces.length, 3);
+  for (const face of faces) assert.ok(statSync(new URL(`../public/fonts/${face}`, import.meta.url)).size > 0, face);
+  assert.match(readFileSync(join(dist, "writing/index.html"), "utf8"), /rel="preload" href="\/fonts\/redaction-regular\./);
+});
+
+test("titles are set in Redaction 35 while reading text stays in the clean cut", () => {
+  const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  assert.match(css, /--serif-title: "Redaction 35", "Redaction", Georgia, serif;/);
+  const faces = [...css.matchAll(/font-family: "Redaction 35"; src: url\("\/fonts\/([^"]+)"\)/g)].map((match) => match[1]);
+  assert.equal(faces.length, 3);
+  for (const face of faces) assert.ok(statSync(new URL(`../public/fonts/${face}`, import.meta.url)).size > 0, face);
+  const source = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
+  assert.match(source("components/Archive.astro"), /\.archive-copy h2 \{[^}]*var\(--serif-title\)/);
+  assert.match(source("components/Archive.astro"), /\.archive-copy p \{[^}]*var\(--serif\)/);
+  assert.match(source("layouts/Post.astro"), /\.post \.mast h1 \{[^}]*var\(--serif-title\)/);
+  assert.match(source("layouts/Post.astro"), /\.post \.prose \{[^}]*var\(--serif\)/);
+});
+
+test("mono type is only used for code blocks", () => {
+  const sources = ["styles/global.css", "layouts/Post.astro", "layouts/Base.astro", "components/Archive.astro", "components/NotebookOpen.astro", "pages/404.astro", "pages/index.astro"];
+  for (const file of sources) {
+    const source = readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /--mono/, file);
+    for (const line of source.split("\n").filter((text) => text.includes("var(--code)"))) assert.match(line, /code \{|prose pre \{/, `${file}: ${line.trim().slice(0, 80)}`);
+  }
+});
+
+test("the page background is plain, with no texture layer", () => {
+  const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /body::after|feTurbulence/);
+});
+
+test("the homepage org links each have a logo and a pixelled name, with no @ handle", () => {
+  const html = readFileSync(join(dist, "index.html"), "utf8");
+  const orgs = html.match(/<a class="org"[\s\S]*?<\/a>/g) ?? [];
+  assert.deepEqual(orgs.map((org) => org.match(/<span class="u[^>]*>([^<]+)<\/span>/)[1]), ["phoebe", "interact", "hackthenorth"]);
+  for (const org of orgs) assert.match(org, /<svg class="logo"/);
+  assert.doesNotMatch(html, /@hackthenorth<\/span>/);
+  assert.match(readFileSync(new URL("../src/pages/index.astro", import.meta.url), "utf8"), /\.org \.u \{ font-family: var\(--serif-title\); \}/);
+});
+
+test("Redaction is scaled up to the old serif's size, with the homepage on the live sizes and line spacing", () => {
+  const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  const faces = css.match(/@font-face \{ font-family: "Redaction(?: 35)?";[^}]*\}/g) ?? [];
+  assert.equal(faces.length, 6);
+  for (const face of faces) assert.match(face, /size-adjust: 112%;/);
+  const source = readFileSync(new URL("../src/pages/index.astro", import.meta.url), "utf8");
+  assert.match(source, /\.hero \.tagline \{[^}]*font: 400 19px\/1\.45 /);
+  assert.match(source, /\.jots li \{[^}]*font: 300 16px\/1\.6 /);
+  assert.match(source, /\.hero \.reach \{[^}]*font: 300 15px\/1\.7 /);
+  assert.match(source, /\.jots \{[^}]*max-width: 70ch;/);
+});

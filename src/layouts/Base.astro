@@ -93,7 +93,8 @@ const onVercel = Boolean(process.env.VERCEL);
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content={horizon ? "#ffffff" : "#f4f0e6"} />
-    <link rel="preload" href="/fonts/merriweather-latin.6b615f68.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/redaction-regular.13b7352c.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/redaction35-regular.ac0025a3.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
       document.documentElement.classList.add("js");
       // Arriving by a view transition (page to page, see global.css). Work that would stall it waits for
@@ -159,5 +160,5 @@ const onVercel = Boolean(process.env.VERCEL);
 </html>
 
 <style>
-  .skip:focus { position: fixed; left: 12px; top: 12px; width: auto; height: auto; margin: 0; clip: auto; padding: 12px 14px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-border-hover); font: 13px/1 var(--mono); z-index: 100; }
+  .skip:focus { position: fixed; left: 12px; top: 12px; width: auto; height: auto; margin: 0; clip: auto; padding: 12px 14px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-border-hover); font: 13px/1 var(--sans); z-index: 100; }
 </style>

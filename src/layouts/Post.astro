@@ -71,9 +71,9 @@ const sectionHref = (heading: (typeof sections)[number]) => `#${heading.slug}`;
   .post { display: contents; }
   .post > .mast { grid-column: main; min-width: 0; padding-bottom: 56px; }
   .post > .post-content { grid-column: main-start / end; min-width: 0; container-type: inline-size; }
-  .post .mast h1 { font: 400 clamp(26px, 2.4vw, 32px)/1.25 var(--serif); letter-spacing: -.012em; overflow-wrap: anywhere; }
+  .post .mast h1 { font: 400 clamp(26px, 2.4vw, 32px)/1.25 var(--serif-title); letter-spacing: -.012em; overflow-wrap: anywhere; }
   .post .deck { max-width: 52ch; margin: 14px 0 0; color: var(--ink-2); font: 300 16px/1.65 var(--serif); }
-  .post .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin-top: 22px; color: var(--ink-3); font: 12px/1.5 var(--mono); }
+  .post .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin-top: 22px; color: var(--ink-3); font: 12px/1.5 var(--sans); }
   .post .meta a { transition: color var(--dur-fast) var(--ease-out); }
   .post .meta a:is(:hover, :focus-visible) { color: var(--ink); }
 
@@ -95,28 +95,28 @@ const sectionHref = (heading: (typeof sections)[number]) => `#${heading.slug}`;
   .post .prose ol:has(> li:nth-child(10)) { padding-left: 2.1em; }
   .post .prose li { padding-left: .25em; margin: .45em 0; }
   .post .prose li::marker { color: var(--ink-3); }
-  .post .prose ol li::marker { font: .78em var(--mono); }
+  .post .prose ol li::marker { font: .78em var(--sans); }
   .post .prose h1 { margin: 0 0 1.6em; color: var(--ink-2); font: 300 italic 19px/1.6 var(--serif); letter-spacing: 0; }
   .post.duplicate-body-title .prose > h1:first-child { display: none; }
   .post .prose :is(h2, h3, h4) { position: relative; text-transform: lowercase; scroll-margin-top: 44px; }
-  .post .prose h2 { margin: 2.9em 0 .8em; font: 400 22px/1.35 var(--serif); letter-spacing: -.01em; }
-  .post .prose h3 { margin: 2.2em 0 .7em; font: 400 18px/1.45 var(--serif); }
-  .post .prose h4 { margin: 2em 0 .6em; font: 500 17px/1.5 var(--serif); }
+  .post .prose h2 { margin: 2.9em 0 .8em; font: 400 22px/1.35 var(--serif-title); letter-spacing: -.01em; }
+  .post .prose h3 { margin: 2.2em 0 .7em; font: 400 18px/1.45 var(--serif-title); }
+  .post .prose h4 { margin: 2em 0 .6em; font: 500 17px/1.5 var(--serif-title); }
   .post .prose :is(h2, h3):first-child { margin-top: 0; }
   .post .prose :is(h2, h3):focus { outline: none; }
-  .post .prose .heading-anchor { position: absolute; left: -40px; top: 50%; display: grid; place-items: center; width: 40px; height: 40px; transform: translateY(-50%); color: var(--ink-3); font: 13px/1 var(--mono); text-decoration: none; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+  .post .prose .heading-anchor { position: absolute; left: -40px; top: 50%; display: grid; place-items: center; width: 40px; height: 40px; transform: translateY(-50%); color: var(--ink-3); font: 13px/1 var(--sans); text-decoration: none; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
   .post .prose :is(h2, h3):hover .heading-anchor, .post .prose .heading-anchor:focus-visible { opacity: 1; }
-  .post .prose .heading-anchor .toast { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translate(-50%, 5px); padding: 7px 9px; white-space: nowrap; background: var(--ink); color: var(--paper); font: 500 11px/1 var(--mono); opacity: 0; pointer-events: none; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+  .post .prose .heading-anchor .toast { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translate(-50%, 5px); padding: 7px 9px; white-space: nowrap; background: var(--ink); color: var(--paper); font: 500 11px/1 var(--sans); opacity: 0; pointer-events: none; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
   .post .prose .heading-anchor .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
   .post .prose blockquote { margin: 2em 0; padding-left: 20px; border-left: 1px solid var(--rule-strong); color: var(--ink-2); }
   .post .prose blockquote p:last-child { margin-bottom: 0; }
   .post .prose hr { height: 1px; margin: 3em 0; border: 0; background: var(--rule); }
   .post .prose hr + h2 { margin-top: 0; }
   .post .prose del, .post .prose s { text-decoration-color: var(--ink-2); text-decoration-thickness: 1px; }
-  .post .prose :not(pre) > code { padding: .1em .32em; background: var(--paper-2); font: .8em/1.3 var(--mono); }
-  .post .prose pre { margin: 2em 0; padding: 16px 18px; overflow-x: auto; background: var(--surface); font: 13px/1.7 var(--mono); }
+  .post .prose :not(pre) > code { padding: .1em .32em; background: var(--paper-2); font: .8em/1.3 var(--code); }
+  .post .prose pre { margin: 2em 0; padding: 16px 18px; overflow-x: auto; background: var(--surface); font: 13px/1.7 var(--code); }
   .post .prose .astro-code, .post .prose .astro-code span { color: var(--shiki-light); background-color: var(--surface) !important; }
-  .post .prose table { display: block; width: 100%; margin: 2em 0; border-collapse: collapse; overflow-x: auto; font: 13px/1.5 var(--mono); }
+  .post .prose table { display: block; width: 100%; margin: 2em 0; border-collapse: collapse; overflow-x: auto; font: 13px/1.5 var(--sans); }
   .post .prose th, .post .prose td { padding: 9px 16px 9px 0; border-top: 1px solid var(--rule); text-align: left; white-space: nowrap; }
   .post .prose th { border-top: 0; color: var(--ink-3); font-weight: 400; }
   .post .prose figure table { display: table; }
@@ -147,24 +147,24 @@ const sectionHref = (heading: (typeof sections)[number]) => `#${heading.slug}`;
   .post .prose .fn-link:is(:hover, :focus-visible) { color: var(--accent); }
   .post .prose .footnote { scroll-margin-top: 44px; transition: color var(--dur) var(--ease-out); }
   .post .prose .footnote:is(:target, .is-lit) { color: var(--ink); }
-  .post .prose .fn-num { display: block; margin-bottom: 4px; color: var(--ink-3); font: 11px/1.4 var(--mono); }
+  .post .prose .fn-num { display: block; margin-bottom: 4px; color: var(--ink-3); font: 11px/1.4 var(--sans); }
   .post .prose .footnote:is(:target, .is-lit) .fn-num { color: var(--accent); }
   .post .prose .note-slot > :is(aside.sidenote, .tweet-note):not(:first-child) { margin-top: 18px; }
   .post .prose .tweet-note a { background: none; font-size: 0; transition: color var(--dur-fast) var(--ease-out); }
-  .post .prose .tweet-note a::before { content: "the tweet ↗"; font: 12px/1.6 var(--mono); }
+  .post .prose .tweet-note a::before { content: "the tweet ↗"; font: 12px/1.6 var(--sans); }
   .post .prose .tweet-note a:is(:hover, :focus-visible) { color: var(--ink); }
 
-  .post .prose h2[id="references"] { font: 12px/1 var(--mono); letter-spacing: 0; color: var(--ink-3); }
+  .post .prose h2[id="references"] { font: 12px/1 var(--sans); letter-spacing: 0; color: var(--ink-3); }
   .post .prose h2[id="references"] + ol { list-style: none; padding: 0; counter-reset: reference; }
   .post .prose h2[id="references"] + ol li { display: grid; grid-template-columns: 2.5em 1fr; counter-increment: reference; padding: 0; font-size: 14px; }
-  .post .prose h2[id="references"] + ol li::before { content: counter(reference); color: var(--ink-3); font: 12px/2.1 var(--mono); }
+  .post .prose h2[id="references"] + ol li::before { content: counter(reference); color: var(--ink-3); font: 12px/2.1 var(--sans); }
 
   .post .more { display: flex; justify-content: space-between; gap: 40px; width: min(var(--main-w), 100%); margin-top: 104px; }
   .post .more a { display: block; min-width: 0; max-width: 46%; }
   .post .more .next { margin-left: auto; text-align: right; }
   .post .more-label, .post .more-title { display: block; }
-  .post .more-label { color: var(--ink-3); font: 12px/1 var(--mono); }
-  .post .more-title { margin-top: 10px; font: 300 17px/1.4 var(--serif); }
+  .post .more-label { color: var(--ink-3); font: 12px/1 var(--sans); }
+  .post .more-title { margin-top: 10px; font: 300 17px/1.4 var(--serif-title); }
 
   @media (min-width: 1024px) and (max-width: 1259px) {
     .frame:has(.post) { --main-w: clamp(440px, calc(100vw - 584px), 640px); }
@@ -177,7 +177,7 @@ const sectionHref = (heading: (typeof sections)[number]) => `#${heading.slug}`;
     .post .prose .note-slot { top: 0; height: auto; transform: none !important; }
     .post .prose :is(aside.sidenote, .tweet-note), .post .prose .note-slot > :is(aside.sidenote, .tweet-note) { float: none; clear: none; width: auto; max-width: none; margin: 0 0 1.6em; }
     .post .toc-mobile { display: block; margin-bottom: 32px; color: var(--ink-2); font: 14px/1.5 var(--sans); }
-    .post .toc-mobile summary { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; list-style: none; cursor: pointer; color: var(--ink-3); font: 12px/1 var(--mono); }
+    .post .toc-mobile summary { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; list-style: none; cursor: pointer; color: var(--ink-3); font: 12px/1 var(--sans); }
     .post .toc-mobile summary::-webkit-details-marker { display: none; }
     .post .toc-mobile summary::after { content: "+"; }
     .post .toc-mobile[open] summary::after { content: "−"; }

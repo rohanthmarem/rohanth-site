@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────
    rohanth.com — global styles
-   Notebook paper + ink. Geist Pixel for display, Merriweather
-   for reading, Menlo for code and figures, the system sans
+   Notebook paper + ink. Geist Pixel for display, Redaction
+   for reading, Menlo for code blocks only, the system sans
    (SF Pro on Apple devices) for small UI text.
    Interface details follow jakub.kr/writing/details-that-make-interfaces-feel-better:
    balanced headings, tabular numbers, shadows over borders, image outlines,
@@ -9,8 +9,12 @@
    ───────────────────────────────────────────────────────────── */
 
 @font-face { font-family: "Geist Pixel"; src: url("/fonts/geist-pixel-square.77844bda.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Merriweather"; src: url("/fonts/merriweather-latin.6b615f68.woff2") format("woff2"); font-weight: 300 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Merriweather"; src: url("/fonts/merriweather-italic-latin.c7f43a37.woff2") format("woff2"); font-weight: 300 600; font-style: italic; font-display: swap; }
+@font-face { font-family: "Redaction"; src: url("/fonts/redaction-regular.13b7352c.woff2") format("woff2"); font-weight: 300 500; font-style: normal; font-display: swap; size-adjust: 112%; }
+@font-face { font-family: "Redaction"; src: url("/fonts/redaction-italic.5d6cf7f6.woff2") format("woff2"); font-weight: 300 500; font-style: italic; font-display: swap; size-adjust: 112%; }
+@font-face { font-family: "Redaction"; src: url("/fonts/redaction-bold.82e6cd05.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; size-adjust: 112%; }
+@font-face { font-family: "Redaction 35"; src: url("/fonts/redaction35-regular.ac0025a3.woff2") format("woff2"); font-weight: 300 500; font-style: normal; font-display: swap; size-adjust: 112%; }
+@font-face { font-family: "Redaction 35"; src: url("/fonts/redaction35-italic.ed7f2c78.woff2") format("woff2"); font-weight: 300 500; font-style: italic; font-display: swap; size-adjust: 112%; }
+@font-face { font-family: "Redaction 35"; src: url("/fonts/redaction35-bold.95462aee.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; size-adjust: 112%; }
 /* block, not swap: a moment of blank page beats a stranger's handwriting (on iPhones the fallback is a curly script) */
 @font-face { font-family: "Rohanth Hand"; src: url("/fonts/rohanth-hand.2f0c70ab.woff2") format("woff2"); font-display: block; }
 
@@ -32,12 +36,13 @@
   --hl-accent: #dfe3fb;
   --hl-gradient: linear-gradient(90deg, #f4d9df, #e2d9eb 48%, #d2dcf1);
 
-  --pixel: "Geist Pixel", Menlo, ui-monospace, monospace;
-  --serif: "Merriweather", Georgia, serif;
+  --pixel: "Geist Pixel", var(--sans);
+  --serif: "Redaction", Georgia, serif;
+  --serif-title: "Redaction 35", "Redaction", Georgia, serif;
   /* the notebook's handwriting: a font traced from rohanth's own (see .context/handwriting-font) */
   --hand: "Rohanth Hand", "Comic Sans MS", cursive;
-  /* Menlo on Macs; the rest get their own clean system mono */
-  --mono: Menlo, ui-monospace, SFMono-Regular, Monaco, Consolas, "Liberation Mono", monospace;
+  /* code blocks only: Menlo on Macs; the rest get their own clean system mono */
+  --code: Menlo, ui-monospace, SFMono-Regular, Monaco, Consolas, "Liberation Mono", monospace;
   /* SF Pro on Apple devices via the system stack (Apple's licence doesn't allow serving the files) */
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
 
@@ -146,7 +151,6 @@ input, textarea, [contenteditable] { cursor: text; }
   .lines i:first-child { border-right: 1px solid var(--rule); }
   .lines i:last-child { display: none; }
 }
-.mono { font-family: var(--mono); font-size: 13px; }
 .pixel { font-family: var(--pixel); font-weight: 400; }
 .num { font-variant-numeric: tabular-nums; }
 .muted { color: var(--ink-2); }
