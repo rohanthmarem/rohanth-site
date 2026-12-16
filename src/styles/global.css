@@ -28,7 +28,9 @@
 
   --accent: #2200ff;
   --accent-ink: #ffffff;
-  --hl: oklch(0.9 0.11 95);
+  --hl: #e3deee;
+  --hl-accent: #dfe3fb;
+  --hl-gradient: linear-gradient(90deg, #f4d9df, #e2d9eb 48%, #d2dcf1);
 
   --pixel: "Geist Pixel", Menlo, ui-monospace, monospace;
   --serif: "Merriweather", Georgia, serif;
@@ -188,25 +190,16 @@ input, textarea, [contenteditable] { cursor: text; }
 mark.hl {
   color: inherit;
   background-color: transparent;
-  background-image: linear-gradient(var(--hl-color, var(--hl)), var(--hl-color, var(--hl)));
-  background-repeat: no-repeat;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  /* the band overhangs the words; the matching negative margin keeps the text spacing untouched */
-  padding: 0 0.12em;
-  margin: 0 -0.12em;
-  background-size: 0% 100%;
-  background-position: left center;
-  transition: background-size var(--hl-dur, 900ms) var(--ease-out-strong) var(--hl-delay, 0ms);
+  transition: background-color var(--hl-dur, 900ms) var(--ease-out) var(--hl-delay, 0ms);
 }
-mark.hl[data-dir="rtl"] { background-position: right center; }
-mark.hl[data-dir="ttb"] { background-size: 100% 0%; background-position: center top; }
-mark.hl[data-dir="btt"] { background-size: 100% 0%; background-position: center bottom; }
-mark.hl[data-style="marker"] { background-image: linear-gradient(transparent 55%, var(--hl-color, var(--hl)) 55%, var(--hl-color, var(--hl)) 92%, transparent 92%); }
-mark.hl[data-color="accent"] { --hl-color: color-mix(in oklab, var(--accent) 22%, transparent); }
-mark.hl.is-on { background-size: 100% 100%; }
-/* no JS: show highlights immediately */
-html:not(.js) mark.hl { background-size: 100% 100%; }
+mark.hl[data-color="accent"] { --hl-color: var(--hl-accent); }
+mark.hl.is-on:not(.is-painted), html:not(.js) mark.hl { background-color: var(--hl-color, var(--hl)); }
+.has-hl-layer { position: relative; isolation: isolate; }
+.hl-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(6px); }
+.hl-group { opacity: 0; transition: opacity var(--hl-dur, 900ms) var(--ease-out) var(--hl-delay, 0ms); }
+.hl-group.is-on { opacity: 1; }
+.hl-group i { position: absolute; background-color: var(--hl-fill, transparent); background-image: var(--hl-gradient); background-repeat: no-repeat; }
+.hl-group[style*="--hl-fill"] i { background-image: none; }
 
 .dith-frame { position: relative; display: block; overflow: hidden; cursor: crosshair; }
 .dith-frame > img { display: block; width: 100%; height: auto; }

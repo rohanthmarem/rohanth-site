@@ -6,6 +6,9 @@
 //   > **sidenote:** text             → <aside class="sidenote">text</aside> (sits in the right margin)
 //   <Sidenote>text</Sidenote> (MDX)  → the same
 //   a paragraph holding only an x.com/rohanthmarem/status link → a "the tweet" card in the margin
+//   text[^1] … [^1]: the note          → a numbered footnote: a small number in the text and the note,
+//                                       numbered to match, beside that paragraph in the right margin
+//                                       (numbers follow the order of first mention)
 //     Margin notes go right AFTER the paragraph they annotate. Both get wrapped in
 //     <div class="note-pair">…<div class="note-slot">note</div></div>, so on wide screens the note
 //     lines up with the top of its paragraph (and inline below it on narrow ones).
@@ -134,6 +137,75 @@ function walk(node: Node, parent?: Node) {
   void parent;
 }
 
+function collectDefinitions(node: Node, found: Map<string, Node[]>) {
+  if (!node.children) return;
+  node.children = node.children.filter((child) => {
+    if (child.type !== "footnoteDefinition") return true;
+    found.set(String(child.identifier), child.children ?? []);
+    return false;
+  });
+  for (const child of node.children) collectDefinitions(child, found);
+}
+
+function numberFootnotes(tree: Node) {
+  const definitions = new Map<string, Node[]>();
+  collectDefinitions(tree, definitions);
+  const numbers = new Map<string, number>();
+
+  const marker = (n: number, first: boolean): Node => ({
+    type: "footnoteMarker",
+    data: { hName: "sup", hProperties: { className: ["fn-ref"] } },
+    children: [{
+      type: "link",
+      url: `#fn-${n}`,
+      data: { hProperties: { className: ["fn-link"], id: first ? `fnref-${n}` : undefined, "aria-describedby": `fn-${n}` } },
+      children: [{ type: "text", value: String(n) }],
+    }],
+  });
+
+  const note = (n: number, body: Node[]): Node => ({
+    type: "footnote",
+    data: { hName: "aside", hProperties: { className: ["sidenote", "footnote"], id: `fn-${n}`, role: "note" } },
+    children: [
+      { type: "link", url: `#fnref-${n}`, data: { hProperties: { className: ["fn-num"], "aria-label": `Back to where note ${n} is mentioned` } }, children: [{ type: "text", value: String(n) }] },
+      ...body,
+    ],
+  });
+
+  const replaceReferences = (node: Node, notes: Node[]) => {
+    if (!node.children) return;
+    node.children = node.children.map((child) => {
+      if (child.type !== "footnoteReference") return child;
+      const id = String(child.identifier);
+      const body = definitions.get(id);
+      if (!body) return { type: "text", value: `[^${id}]` };
+      const known = numbers.get(id);
+      if (known) return marker(known, false);
+      const n = numbers.size + 1;
+      numbers.set(id, n);
+      notes.push(note(n, body));
+      return marker(n, true);
+    });
+    for (const child of node.children) replaceReferences(child, notes);
+  };
+
+  const blocks: Node[] = [];
+  for (const block of tree.children ?? []) {
+    const notes: Node[] = [];
+    replaceReferences({ type: "holder", children: [block] }, notes);
+    if (!notes.length) blocks.push(block);
+    else if (PAIRABLE.has(block.type)) {
+      const paired = pair(block, notes[0]);
+      paired.children![1].children!.push(...notes.slice(1));
+      blocks.push(paired);
+    } else blocks.push(block, ...notes);
+  }
+  tree.children = blocks;
+}
+
 export function remarkSite() {
-  return (tree: Node) => walk(tree);
+  return (tree: Node) => {
+    numberFootnotes(tree);
+    walk(tree);
+  };
 }

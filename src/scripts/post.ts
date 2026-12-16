@@ -1,48 +1,36 @@
 // after any page transition has finished (Base.astro), so none of this stalls it
 const settled = (window as { __settled?: Promise<void> }).__settled ?? Promise.resolve();
 settled.then(() => import("./dither"));
+settled.then(async () => {
+  const { paintHighlights } = await import("./highlight");
+  for (const prose of document.querySelectorAll<HTMLElement>(".post .prose")) paintHighlights(prose);
+});
 const post = document.querySelector<HTMLElement>(".post");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 if (post) settled.then(() => {
-  const bar = post.querySelector<HTMLElement>(".progress i");
   const article = post.querySelector<HTMLElement>(".post-content");
   let frame = 0;
   let updateToc = () => {};
-  const updateProgress = () => {
+  const refresh = () => {
     frame = 0;
-    if (!bar || !article) return;
-    const end = article.getBoundingClientRect().bottom + window.scrollY;
-    const distance = Math.max(1, end - window.innerHeight);
-    bar.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / distance))})`;
     updateToc();
   };
-  const queueProgress = () => {
-    if (!frame) frame = requestAnimationFrame(updateProgress);
+  const queueRefresh = () => {
+    if (!frame) frame = requestAnimationFrame(refresh);
   };
-  window.addEventListener("scroll", queueProgress, { passive: true });
-  window.addEventListener("resize", queueProgress, { passive: true });
-  // late layout changes (lazy images, fonts) move the article's end without a scroll
-  if (article && "ResizeObserver" in window) new ResizeObserver(queueProgress).observe(article);
+  window.addEventListener("scroll", queueRefresh, { passive: true });
+  window.addEventListener("resize", queueRefresh, { passive: true });
+  if (article && "ResizeObserver" in window) new ResizeObserver(queueRefresh).observe(article);
 
   // Contents: the active section is the last heading above 35% of the viewport (the last one once
-  // the page bottoms out). A single marker slides between entries instead of hopping.
+  // the page bottoms out).
   const tocList = document.querySelector<HTMLElement>(".post-sidebar .toc-list");
   const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>(".post-sidebar .toc-list a[data-heading]")];
   const sections = tocLinks.map((link) => document.getElementById(link.dataset.heading ?? "")).filter((heading): heading is HTMLElement => Boolean(heading));
   if (tocList && sections.length) {
-    const marker = document.createElement("i");
-    marker.className = "toc-marker";
-    marker.setAttribute("aria-hidden", "true");
-    tocList.append(marker);
     let activeId = "";
     let lockUntil = 0;
-    const placeMarker = () => {
-      const link = tocLinks.find((l) => l.dataset.heading === activeId);
-      if (!link) return;
-      marker.style.transform = `translateY(${link.offsetTop}px)`;
-      marker.style.height = `${link.offsetHeight}px`;
-    };
     const activate = (id: string) => {
       if (id === activeId) return;
       activeId = id;
@@ -52,7 +40,6 @@ if (post) settled.then(() => {
         if (active) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       }
-      placeMarker();
     };
     updateToc = () => {
       if (performance.now() < lockUntil) return;
@@ -64,12 +51,8 @@ if (post) settled.then(() => {
       activate(current.id);
     };
     updateToc();
-    placeMarker();
-    // first placement without a slide; later moves animate
-    requestAnimationFrame(() => tocList.classList.add("has-marker"));
-    if ("ResizeObserver" in window) new ResizeObserver(placeMarker).observe(tocList);
 
-    // Clicking an entry glides to the heading and holds the marker on it while the page moves.
+    // Clicking an entry glides to the heading and keeps it active while the page moves.
     tocList.addEventListener("click", (event) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-heading]");
       const heading = link && document.getElementById(link.dataset.heading ?? "");
@@ -80,7 +63,7 @@ if (post) settled.then(() => {
       const smooth = !reduceMotion.matches;
       lockUntil = smooth ? performance.now() + 1200 : 0;
       heading.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
-      if (smooth) window.addEventListener("scrollend", () => { lockUntil = 0; queueProgress(); }, { once: true });
+      if (smooth) window.addEventListener("scrollend", () => { lockUntil = 0; queueRefresh(); }, { once: true });
       // move focus to the section without a second jump, so Tab continues from there
       heading.setAttribute("tabindex", "-1");
       heading.focus({ preventScroll: true });
@@ -111,6 +94,16 @@ if (post) settled.then(() => {
       window.clearTimeout(toastTimer);
       toastTimer = window.setTimeout(() => toast?.classList.remove("is-on"), 1800);
     });
+  }
+
+  for (const link of post.querySelectorAll<HTMLAnchorElement>(".prose a.fn-link")) {
+    const note = document.getElementById(link.hash.slice(1));
+    if (!note) continue;
+    const light = (on: boolean) => () => note.classList.toggle("is-lit", on);
+    link.addEventListener("pointerenter", light(true));
+    link.addEventListener("pointerleave", light(false));
+    link.addEventListener("focus", light(true));
+    link.addEventListener("blur", light(false));
   }
 
   // remote photos have no known shape until they load; the CSS keeps tall ones within the window
