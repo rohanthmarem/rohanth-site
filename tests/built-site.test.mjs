@@ -228,3 +228,36 @@ test("every project and writing page shares its own card, drawn in the homepage 
   assert.match(script, /rotate: \d+deg/);
   assert.doesNotMatch(script, /class="(cm|line|label|meta)\b|fmtDot|rohanth marem \//);
 });
+
+test("writing share cards use the cover photos from the substack posts", () => {
+  const covers = new URL("../src/assets/writing/substack/", import.meta.url).pathname;
+  for (const id of ["16from16", "conversations-with-a-younger-me", "vibecodingsucks"]) {
+    assert.ok(statSync(join(covers, `${id}.jpg`)).size > 0, id);
+  }
+  const script = readFileSync(new URL("../scripts/og.mjs", import.meta.url), "utf8");
+  assert.match(script, /src\/assets\/writing\/substack/);
+  assert.doesNotMatch(script, /\$\{id\}\.webp/);
+});
+
+test("every page with its own share card also shares it as a looping video", () => {
+  const cardPages = htmlFiles(dist)
+    .map((file) => file.slice(dist.length).replace(/(\/index)?\.html$/, ""))
+    .filter((route) => /^(projects|writing)(\/|$)/.test(route));
+  for (const route of cardPages) {
+    const html = readFileSync(join(dist, route, "index.html"), "utf8");
+    const slug = route.replaceAll("/", "-");
+    assert.match(html, new RegExp(`<meta property="og:video" content="[^"]*/og/${slug}\\.mp4"`), route);
+    assert.match(html, /<meta property="og:video:type" content="video\/mp4"/, route);
+    assert.ok(statSync(join(dist, "og", `${slug}.mp4`)).size > 50_000, slug);
+  }
+  const notFound = readFileSync(join(dist, "404.html"), "utf8");
+  assert.match(notFound, /<meta property="og:video" content="[^"]*\/og\/404\.mp4"/);
+});
+
+test("the homepage reach-out links are lowercase and the phoebe line is the short one", () => {
+  const html = readFileSync(join(dist, "index.html"), "utf8");
+  const reach = html.match(/<p class="reach"[\s\S]*?<\/p>/)[0];
+  const names = [...reach.matchAll(/<span class="u[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(names, ["x", "linkedin", "email"]);
+  assert.match(html, /phoebe<\/span><\/a> \(\$9m seed\) in nyc<\/li>/);
+});
