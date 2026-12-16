@@ -56,13 +56,13 @@ const page = (mode) => {
   const dark = mode === "dark";
   return `<!doctype html><html data-mode="${mode}"><head><meta charset="utf-8"><style>
   @font-face { font-family: "Geist Pixel"; src: url("${font("geist-pixel-square")}"); }
-  @font-face { font-family: "Merriweather"; src: url("${font("merriweather-latin")}"); font-weight: 300 600; }
+  @font-face { font-family: "Redaction"; src: url("${font("redaction-regular")}"); font-weight: 300 500; size-adjust: 112%; }
   html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: ${dark ? "#0c0c0e" : "#fff"}; -webkit-font-smoothing: antialiased; }
   .field { position: absolute; inset: 0; }
   canvas { position: absolute; width: 100%; height: 100%; image-rendering: pixelated; }
   .copy { position: absolute; left: 96px; top: ${Math.round(CROP) - (cover ? 330 : 250)}px; color: ${dark ? "#ecebe6" : "#11141c"}; }
   h1 { margin: 0; font: 400 ${cover ? 66 : 48}px/1 "Geist Pixel", monospace; }
-  p { margin: ${cover ? 32 : 26}px 0 0; font: 400 ${cover ? 46 : 35}px/1.45 Merriweather, Georgia, serif; }
+  p { margin: ${cover ? 32 : 26}px 0 0; font: 400 ${cover ? 46 : 35}px/1.45 Redaction, Georgia, serif; }
   .cover { position: absolute; aspect-ratio: 1268 / 1834; ${placements[cover] || "display: none;"}
     filter: drop-shadow(0 2px 3px rgb(30 25 25 / 0.3)) drop-shadow(0 22px 34px rgb(30 25 25 / 0.26)); }
   .cover img { width: 100%; height: 100%; clip-path: ${coverClip}; }

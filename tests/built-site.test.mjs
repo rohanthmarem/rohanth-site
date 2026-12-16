@@ -202,3 +202,29 @@ test("Redaction is scaled up to the old serif's size, with the homepage on the l
   assert.match(source, /\.hero \.reach \{[^}]*font: 300 15px\/1\.7 /);
   assert.match(source, /\.jots \{[^}]*max-width: 70ch;/);
 });
+
+test("the homepage share preview is the light horizon, as a still and a video", () => {
+  const home = readFileSync(join(dist, "index.html"), "utf8");
+  assert.match(home, /<meta property="og:image" content="[^"]*\/og\/home-light\.jpg"/);
+  assert.match(home, /<meta property="og:video" content="[^"]*\/og\/home-light\.mp4"/);
+  assert.doesNotMatch(home, /og\/home-dark/);
+  for (const file of ["home-light.jpg", "home-light.mp4"]) assert.ok(statSync(join(dist, "og", file)).size > 0, file);
+});
+
+test("every project and writing page shares its own card, drawn in the homepage style", () => {
+  const cardPages = htmlFiles(dist)
+    .map((file) => file.slice(dist.length).replace(/(\/index)?\.html$/, ""))
+    .filter((route) => /^(projects|writing)(\/|$)/.test(route));
+  assert.ok(cardPages.length > 10);
+  for (const route of cardPages) {
+    const html = readFileSync(join(dist, route, "index.html"), "utf8");
+    const slug = route.replaceAll("/", "-");
+    assert.match(html, new RegExp(`<meta property="og:image" content="[^"]*/og/${slug}\\.jpg"`), route);
+    assert.ok(statSync(join(dist, "og", `${slug}.jpg`)).size > 0, slug);
+  }
+  const script = readFileSync(new URL("../scripts/og.mjs", import.meta.url), "utf8");
+  assert.match(script, /data-horizon=""/);
+  assert.match(script, /"Geist Pixel"/);
+  assert.match(script, /rotate: \d+deg/);
+  assert.doesNotMatch(script, /class="(cm|line|label|meta)\b|fmtDot|rohanth marem \//);
+});

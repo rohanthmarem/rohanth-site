@@ -39,11 +39,6 @@ const horizon = _horizon ?? !bare;
 const fullTitle = title ? `${title} | rohanth marem` : "rohanth marem";
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
-// Share image: public/og/<slug>.jpg from the path ("/" -> home, "/projects/x" -> projects-x),
-// made by scripts/og.mjs; everything is a 1200x630 card, and pages without one fall back to
-// og/default.jpg. An explicit `image` prop wins. Home is the horizon with its sparks moving, as a
-// video (scripts/og-video.mjs) with its still as the image. A preview can't know the viewer's light or
-// dark setting, so it's the dark one; home-light.mp4/.jpg are the daytime pair.
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/+$/, "");
 const ogSlug = path === "" ? "home" : path.slice(1).replaceAll("/", "-");
 const ogFile = (slug: string) => existsSync(join(process.cwd(), "public/og", `${slug}.jpg`));
@@ -51,10 +46,10 @@ const isHome = ogSlug === "home";
 const og = image
   ? { src: image, width: undefined, height: undefined }
   : isHome
-    ? { src: "/og/home-dark.jpg", width: 1200, height: 630 }
+    ? { src: "/og/home-light.jpg", width: 1200, height: 630 }
     : { src: `/og/${ogFile(ogSlug) ? ogSlug : "default"}.jpg`, width: 1200, height: 630 };
 const ogImage = new URL(og.src, Astro.site).href;
-const ogVideo = isHome && !image ? new URL("/og/home-dark.mp4", Astro.site).href : undefined;
+const ogVideo = isHome && !image ? new URL("/og/home-light.mp4", Astro.site).href : undefined;
 // Vercel serves /_vercel/insights only on its own deployments; skip the script elsewhere
 // (local dev / preview) so it doesn't 404 on every page.
 const onVercel = Boolean(process.env.VERCEL);
