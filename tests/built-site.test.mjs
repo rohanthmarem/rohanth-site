@@ -254,10 +254,10 @@ test("every page with its own share card also shares it as a looping video", () 
   assert.match(notFound, /<meta property="og:video" content="[^"]*\/og\/404\.mp4"/);
 });
 
-test("the homepage reach-out links are lowercase and the phoebe line is the short one", () => {
+test("the homepage reach-out links are lowercase and the phoebe line says nyc and what was built", () => {
   const html = readFileSync(join(dist, "index.html"), "utf8");
   const reach = html.match(/<p class="reach"[\s\S]*?<\/p>/)[0];
   const names = [...reach.matchAll(/<span class="u[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
   assert.deepEqual(names, ["x", "linkedin", "email"]);
-  assert.match(html, /phoebe<\/span><\/a> \(\$9m seed\) in nyc<\/li>/);
+  assert.match(html, /phoebe<\/span><\/a> \(\$9m seed\) in nyc — built the agent layer for home healthcare scheduling \+ back-office work; youngest employee<\/li>/);
 });
