@@ -3,7 +3,6 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Analytics from "@vercel/analytics/astro";
 import Sidebar from "../components/Sidebar.astro";
-import Footer from "../components/Footer.astro";
 import WaveBackground from "../components/WaveBackground.astro";
 import NotebookSpine from "../components/NotebookSpine.astro";
 import NotebookOpen from "../components/NotebookOpen.astro";
@@ -17,7 +16,7 @@ interface Props {
   /** keep the page out of search results (404, drafts) */
   noindex?: boolean;
   bodyId?: string;
-  /** just the page: no sidebar or footer (the homepage) */
+  /** just the page: no sidebar (the homepage) */
   bare?: boolean;
   /** white paper and browser chrome, for pages on the horizon background (every page but a bare one) */
   horizon?: boolean;
@@ -146,7 +145,6 @@ const onVercel = Boolean(process.env.VERCEL);
             <slot />
           </main>
         </div>
-        <Footer />
         <NotebookSpine />
         <NotebookOpen />
       </>

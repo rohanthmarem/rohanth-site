@@ -18,6 +18,8 @@ test("no page ships a dark mode", () => {
 });
 
 const mainOf = (html) => html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? "";
+const archiveOf = (page) => mainOf(readFileSync(join(dist, page, "index.html"), "utf8"));
+const archiveRows = (page) => archiveOf(page).match(/<li\b[^>]*class="archive-row[\s\S]*?<\/li>/g) ?? [];
 const pages = () => htmlFiles(dist).map((file) => ({ file, html: readFileSync(file, "utf8") }));
 
 test("project cards and project lead images are plain photos, not dithered", () => {
@@ -33,27 +35,31 @@ test("no scramble effects remain", () => {
   for (const { file, html } of pages()) assert.doesNotMatch(html, /data-scramble|scr-pending/, file);
 });
 
-test("sidebar, footer and card title links all use the drawn underline", () => {
+test("sidebar and card title links all use the drawn underline", () => {
   for (const { file, html } of pages()) {
     const nav = html.match(/<nav class="side-nav[\s\S]*?<\/nav>/)?.[0];
-    const footer = html.match(/<footer class="site-footer[\s\S]*?<\/footer>/)?.[0];
-    for (const block of [nav, footer]) {
-      if (!block) continue;
-      for (const link of block.match(/<a[^>]*>[\s\S]*?<\/a>/g) ?? []) assert.match(link, /class="u [^"]*u-in-out/, `${file}: ${link.slice(0, 120)}`);
-    }
+    for (const link of nav?.match(/<a[^>]*>[\s\S]*?<\/a>/g) ?? []) assert.match(link, /class="u [^"]*u-in-out/, `${file}: ${link.slice(0, 120)}`);
   }
   const projects = readFileSync(join(dist, "projects/index.html"), "utf8");
-  assert.match(projects, /<h2[^>]*><span class="u u-in-out[^"]*"/);
+  assert.match(projects, /<h2[^>]*><a[^>]*><span class="u u-in-out[^"]*"/);
 });
 
-test("project cards show the year where the link was, with no overlay tag or url", () => {
-  const html = readFileSync(join(dist, "projects/index.html"), "utf8");
-  assert.doesNotMatch(html, /class="tag"/);
-  assert.doesNotMatch(html, /class="destination/);
-  assert.doesNotMatch(html, /write-up →|↗/);
-  const cards = (html.match(/<a[^>]*class="card[^"]*"[\s\S]*?<\/a>/g) ?? []).filter((card) => card.includes("class=\"ph"));
-  assert.ok(cards.length > 0);
-  for (const card of cards) assert.match(card, /<h2[^>]*><span[^>]*>[^<]+<\/span><time class="year[^"]*"[^>]*>\d{4}<\/time><\/h2>/);
+test("project rows sit under a year, with no overlay tag or url", () => {
+  const main = archiveOf("projects");
+  assert.doesNotMatch(main, /class="tag"|class="destination|write-up →|↗/);
+  const groups = main.split(/<div class="year-group/).slice(1);
+  assert.ok(groups.length > 0);
+  for (const group of groups) {
+    assert.match(group, /class="year-label[^>]*>\d{4}</);
+    assert.match(group, /class="archive-row/);
+  }
+});
+
+test("projects never show an exact date, while writing does", () => {
+  const exactDate = /\b\d{2}\.\d{2}\.\d{2}\b|datetime="\d{4}-/;
+  const frameOf = (html) => html.match(/<div class="frame[\s\S]*?<\/main>/)[0];
+  for (const file of htmlFiles(join(dist, "projects"))) assert.doesNotMatch(frameOf(readFileSync(file, "utf8")), exactDate, file);
+  assert.match(archiveOf("writing"), exactDate);
 });
 
 test("alphabot is gone from the projects page", () => {
@@ -61,14 +67,21 @@ test("alphabot is gone from the projects page", () => {
   assert.doesNotMatch(html, /alphabot|discord bot/i);
 });
 
-test("footer link labels are all lowercase", () => {
-  for (const file of htmlFiles(dist)) {
-    const footer = readFileSync(file, "utf8").match(/<footer class="site-footer[\s\S]*?<\/footer>/)?.[0];
-    if (!footer) continue;
-    const labels = [...footer.matchAll(/<li[^>]*>\s*<a[^>]*>([\s\S]*?)<\/a>/g)].map((match) => match[1].replace(/<[^>]+>/g, "").trim());
-    assert.ok(labels.length > 0, file);
-    for (const label of labels) assert.equal(label, label.toLowerCase(), `${file}: ${label}`);
-  }
+test("no page has a site footer", () => {
+  for (const { file, html } of pages()) assert.doesNotMatch(html, /<footer class="site-footer|last updated \d/, file);
+});
+
+test("neither the projects nor the writing list draws divider lines", () => {
+  const source = readFileSync(new URL("../src/components/Archive.astro", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /border|<hr|divider/);
+  for (const page of ["projects", "writing"]) assert.doesNotMatch(archiveOf(page), /<hr|divider/, page);
+});
+
+test("projects and writing share one layout, differing only by photos and dates", () => {
+  const skeleton = (row) => [...row.replace(/<img[^>]*>|<time[\s\S]*?<\/time>/g, "").matchAll(/<(\w+)[^>]*>/g)]
+    .map(([tag, name]) => `${name}.${(tag.match(/class="([^"]*)"/)?.[1] ?? "").replace(/ has-photo/, "")}`).join(" ");
+  const shapes = new Set([...archiveRows("projects"), ...archiveRows("writing")].map(skeleton));
+  assert.equal(shapes.size, 1, [...shapes].join("\n"));
 });
 
 test("notebook highlights take the colour of their section's tab", () => {
@@ -84,12 +97,21 @@ test("notebook highlights take the colour of their section's tab", () => {
 });
 
 test("the projects index lists each title and description before its thumbnail", () => {
-  const main = mainOf(readFileSync(join(dist, "projects/index.html"), "utf8"));
-  const list = main.match(/<ul[^>]*aria-label="Projects"[^>]*>([\s\S]*?)<\/ul>/)?.[1];
-  assert.ok(list, "Use a reading list for projects");
-  const rows = list.match(/<li\b[\s\S]*?<\/li>/g) ?? [];
+  const rows = archiveRows("projects");
   assert.equal(rows.length, readdirSync(join(dist, "projects"), { withFileTypes: true }).filter(entry => entry.isDirectory()).length);
   for (const row of rows) {
-    assert.match(row, /<a [^>]*href="[^"]+"[^>]*>\s*<div[^>]*>\s*<h2[\s\S]*?<p[^>]*>[^<]+<\/p>[\s\S]*?<img [^>]*\salt(?:="")?(?=[\s>])[^>]*>[\s\S]*?<\/a>/);
+    assert.match(row, /<h2[^>]*>\s*<a [^>]*href="[^"]+"[\s\S]*?<p[^>]*>[^<]+<\/p>[\s\S]*?<img [^>]*\salt(?:="")?(?=[\s>])[^>]*>/);
   }
+});
+
+test("the projects tagline is set at 16px", () => {
+  const source = readFileSync(new URL("../src/components/Archive.astro", import.meta.url), "utf8");
+  assert.match(source, /\.intro :global\(p\) \{[^}]*font: 16px\//);
+  assert.match(archiveOf("projects"), /class="intro"[^>]*>\s*<p>things i/);
+});
+
+test("the list heading adds no padding above the list on projects and writing", () => {
+  const source = readFileSync(new URL("../src/components/Archive.astro", import.meta.url), "utf8");
+  assert.match(source, /\.head \{ padding-bottom: 0; \}/);
+  for (const page of ["projects", "writing"]) assert.match(archiveOf(page), /class="page-head head"/, page);
 });

@@ -1,81 +1,24 @@
 ---
-import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
+import Archive from "../../components/Archive.astro";
 import Base from "../../layouts/Base.astro";
 
 const projects = (await getCollection("projects")).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id),
 );
+const entries = projects.map(({ id, data }) => ({
+  title: data.title,
+  description: data.description,
+  date: data.date,
+  href: data.link ?? `/projects/${id}`,
+  external: Boolean(data.link),
+  image: data.image,
+  imagePosition: data.imagePosition,
+}));
 ---
 
 <Base title="projects" current="projects" description="things i've built, crashed, raced and occasionally won with.">
-  <header class="page-head hero">
-    <h1 data-enter style="--stagger:1">projects</h1>
-    <p data-enter style="--stagger:3">things i've <b>built</b>, <b>crashed</b>, <b>raced</b> and occasionally <b>won</b> with.</p>
-  </header>
-
-  <ul class="projects" aria-label="Projects" data-enter style="--stagger:5">
-    {projects.map((project, index) => {
-      const { title, description, image, imagePosition, link, date } = project.data;
-      const href = link ?? `/projects/${project.id}`;
-      const year = String(date.getUTCFullYear());
-      return (
-        <li>
-          <a class="card" href={href} target={link ? "_blank" : undefined} rel={link ? "noopener noreferrer" : undefined}>
-            <div>
-              <h2><span class="u u-in-out">{title}</span><time class="year num" datetime={year}>{year}</time></h2>
-              <p>{description}</p>
-            </div>
-            {image && (
-              <Image
-                src={image}
-                alt=""
-                class="photo"
-                width={384}
-                height={256}
-                widths={[96, 132, 192, 264, 384]}
-                sizes="(max-width: 540px) 24vw, 132px"
-                loading={index < 4 ? "eager" : "lazy"}
-                style={`object-position: ${imagePosition ?? "center"}`}
-              />
-            )}
-          </a>
-        </li>
-      );
-    })}
-  </ul>
+  <Archive title="projects" entries={entries} exactDates={false}>
+    <p>things i've <b>built</b>, <b>crashed</b>, <b>raced</b> and occasionally <b>won</b> with.</p>
+  </Archive>
 </Base>
-
-<style>
-  .hero { padding-bottom: 32px; }
-  .hero b { color: var(--ink); font-weight: 400; }
-  .hero p { font: 300 16px/1.6 var(--serif); max-width: none; margin-top: 12px; }
-
-  .projects { max-width: 640px; list-style: none; margin: 0; padding: 0; }
-  li { border-top: 1px solid var(--rule); }
-  .card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 32px;
-    padding: 20px 0;
-  }
-  .card h2 {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    font: 300 19px/1.35 var(--serif);
-  }
-  .year { font: 12px/1 var(--mono); color: var(--ink-3); transition: color var(--dur-fast) var(--ease-out); }
-  .card:is(:hover, :focus-visible) .year { color: var(--accent); }
-  .card p { margin: 4px 0 0; font: 300 15px/1.5 var(--serif); color: var(--ink-2); }
-  .photo { flex: none; width: 132px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-
-  @media (max-width: 540px) {
-    .card { align-items: flex-start; gap: 16px; padding: 16px 0; }
-    .card h2 { font-size: 17px; gap: 2px 8px; }
-    .card p { font-size: 14px; }
-    .photo { width: 24vw; margin-top: 4px; }
-  }
-</style>

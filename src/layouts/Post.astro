@@ -17,7 +17,10 @@ interface Props {
 }
 
 const { entry, kind, headings, previous, next, hasBody = true, duplicateBodyTitle = false } = Astro.props;
-const date = fmtDot(entry.data.date);
+const isoDay = (day: Date) => day.toISOString().slice(0, 10);
+const shownDate = (day: Date) => (kind === "projects" ? isoDay(day).slice(0, 4) : fmtDot(day));
+const machineDate = (day: Date) => (kind === "projects" ? isoDay(day).slice(0, 4) : isoDay(day));
+const date = shownDate(entry.data.date);
 const minutes = readingTime(entry.body);
 const words = wordCount(entry.body);
 const tags = entry.data.tags ?? [];
@@ -57,7 +60,7 @@ const sectionHref = (heading: (typeof sections)[number]) => `#${heading.slug}`;
       <p class="deck" data-enter style="--stagger:2">{entry.data.description}</p>
       <div class="byline" data-enter style="--stagger:3">
         <span>By Rohanth Marem</span><span class="dot" aria-hidden="true">·</span>
-        <time class="num" datetime={entry.data.date.toISOString().slice(0, 10)}>{date}</time>
+        <time class="num" datetime={machineDate(entry.data.date)}>{date}</time>
         {hasBody && <><span class="dot" aria-hidden="true">·</span><span class="num">{minutes} min read</span></>}
       </div>
     </header>
@@ -73,8 +76,8 @@ const sectionHref = (heading: (typeof sections)[number]) => `#${heading.slug}`;
       {link && <p class="project-link"><a href={link} target="_blank" rel="noopener noreferrer" class="pressable">visit project <span aria-hidden="true">↗</span></a></p>}
       <div class="endmark num">{date} · {entry.data.title} · rohanth.com</div>
       {(previous || next) && <nav class="more" aria-label={`More ${kind}`}>
-        {previous && <a href={previous.href} class="previous pressable"><span class="more-label">← newer</span><span class="more-title"><span class="u u-in-out">{previous.title}</span></span><time class="more-date num" datetime={previous.date.toISOString().slice(0, 10)}>{fmtDot(previous.date)}</time></a>}
-        {next && <a href={next.href} class="next pressable"><span class="more-label">older →</span><span class="more-title"><span class="u u-in-out">{next.title}</span></span><time class="more-date num" datetime={next.date.toISOString().slice(0, 10)}>{fmtDot(next.date)}</time></a>}
+        {previous && <a href={previous.href} class="previous pressable"><span class="more-label">← newer</span><span class="more-title"><span class="u u-in-out">{previous.title}</span></span><time class="more-date num" datetime={machineDate(previous.date)}>{shownDate(previous.date)}</time></a>}
+        {next && <a href={next.href} class="next pressable"><span class="more-label">older →</span><span class="more-title"><span class="u u-in-out">{next.title}</span></span><time class="more-date num" datetime={machineDate(next.date)}>{shownDate(next.date)}</time></a>}
       </nav>}
     </article>
   </div>
